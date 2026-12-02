@@ -7,7 +7,6 @@ import com.smarttrainer.model.Usuario;
 import com.smarttrainer.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
 import java.util.Optional;
 
 @Service

@@ -3,6 +3,7 @@ package com.smarttrainer.controller;
 
 import com.smarttrainer.dto.LoginRequestDTO;
 import com.smarttrainer.dto.LoginResponseDTO;
+import com.smarttrainer.dto.RegisterRequestDTO;
 import com.smarttrainer.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping("/login")
+    @PostMapping("auth/login")
     public ResponseEntity<?> login(
             @RequestBody LoginRequestDTO userData) {
 
@@ -32,5 +33,13 @@ public class AuthController {
 
         return ResponseEntity.ok(usuario);
     }
+
+    @PostMapping("auth/register")
+    public String register(
+            @RequestBody RegisterRequestDTO registerData) {
+
+        return authService.registerUser(registerData);
+    }
+
 }
 

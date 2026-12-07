@@ -1,7 +1,8 @@
 package com.smarttrainer.model;
 
 import jakarta.persistence.*;
-import java.sql.Date;
+
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "usuario", schema = "public")
@@ -27,7 +28,7 @@ public class Usuario {
     private int altura_cm;
 
     @Column(name = "fecha_registro", nullable = false)
-    private Date fecha_registro;
+    private LocalDate fecha_registro;
 
     public String getEmail() {
         return email;
@@ -56,4 +57,6 @@ public class Usuario {
     public void setPeso_inicial_kg(float peso_inicial_kg) { this.peso_inicial_kg =peso_inicial_kg;}
 
     public void setAltura_cm(int altura_cm) { this.altura_cm = altura_cm;}
+
+    public  void setFecha_registro(LocalDate fecha_registro) {this.fecha_registro = fecha_registro;}
 }

@@ -7,6 +7,7 @@ import com.smarttrainer.model.Usuario;
 import com.smarttrainer.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Service
@@ -28,10 +29,10 @@ public class AuthService {
         return new LoginResponseDTO("ok");
     }
 
-    public void registerUser(RegisterRequestDTO userData){
+    public String registerUser(RegisterRequestDTO userData){
 
         if (usuarioRepository.findByEmail(userData.email()).isPresent()){
-            throw new RuntimeException("Email ya registrado");
+            return "Ya existe";
         }
 
         Usuario usuario = new Usuario();
@@ -41,7 +42,10 @@ public class AuthService {
         usuario.setNombre(userData.nombre());
         usuario.setAltura_cm(userData.altura());
         usuario.setPeso_inicial_kg(userData.pesoInicial());
+        usuario.setFecha_registro(LocalDate.now());
 
         usuarioRepository.save(usuario);
+
+        return "Usuario Registrado";
     }
 }

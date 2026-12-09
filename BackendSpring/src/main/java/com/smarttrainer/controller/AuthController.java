@@ -35,10 +35,12 @@ public class AuthController {
     }
 
     @PostMapping("auth/register")
-    public String register(
+    public ResponseEntity<?> register(
             @RequestBody RegisterRequestDTO registerData) {
 
-        return authService.registerUser(registerData);
+        authService.registerUser(registerData);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body("Usuario registrado");
     }
 
 }

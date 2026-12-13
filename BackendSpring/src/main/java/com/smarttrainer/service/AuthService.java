@@ -1,41 +1,38 @@
 package com.smarttrainer.service;
 
-import com.smarttrainer.config.SecurityConfig;
 import com.smarttrainer.dto.LoginRequestDTO;
-import com.smarttrainer.dto.LoginResponseDTO;
 import com.smarttrainer.dto.RegisterRequestDTO;
 import com.smarttrainer.model.Usuario;
 import com.smarttrainer.repository.UsuarioRepository;
-import io.jsonwebtoken.security.Password;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Optional;
+
 
 @Service
 public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
+    private final JWTService jwtService;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UsuarioRepository usuarioRepository, JWTService jwtService, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
     }
 
-    public LoginResponseDTO searchUser(LoginRequestDTO userData) {
-        Optional<Usuario> usuario =
-                usuarioRepository.findByEmail(userData.email());
+    public String loginUser(LoginRequestDTO userData) {
 
-        if (usuario.isEmpty()) {
-            return null;
-        }
+        Usuario usuario = usuarioRepository.findByEmail(userData.email())
+                .orElseThrow(() ->
+                        new RuntimeException("Este email no esta registrado"));
 
-        if (!passwordEncoder.matches(userData.password(), usuario.get().getPasswordHash())){
-            return null;
+        if (!passwordEncoder.matches(userData.password(), usuario.getPasswordHash())){
+            throw new RuntimeException("Contraseña o email incorrecto");
         }
-        return new LoginResponseDTO("ok");
+        return jwtService.generateKey(usuario.getId());
     }
 
     public void registerUser(RegisterRequestDTO userData){

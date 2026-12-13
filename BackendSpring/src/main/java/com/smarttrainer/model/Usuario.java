@@ -30,6 +30,10 @@ public class Usuario {
     @Column(name = "fecha_registro", nullable = false)
     private LocalDate fecha_registro;
 
+    public Long getId() {
+        return id;
+    }
+
     public String getEmail() {
         return email;
     }

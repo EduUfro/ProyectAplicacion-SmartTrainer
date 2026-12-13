@@ -24,14 +24,11 @@ public class AuthController {
     public ResponseEntity<?> login(
             @RequestBody LoginRequestDTO userData) {
 
-        LoginResponseDTO usuario =
-                authService.searchUser(userData);
+        String token = authService.loginUser(userData);
 
-        if (usuario==null){
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No existe");
-        }
-
-        return ResponseEntity.ok(usuario);
+        return ResponseEntity.ok(
+                new LoginResponseDTO(token)
+        );
     }
 
     @PostMapping("auth/register")

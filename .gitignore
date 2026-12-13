@@ -1,0 +1,30 @@
+# Flutter y Dart
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Android
+.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Seguridad
+.env
+.env.*
+!.env.example
+
+# Archivos temporales
+lib/api_connection_test.dart
+*.log
+*.tmp
+*.zip

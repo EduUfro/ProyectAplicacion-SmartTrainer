@@ -1,25 +1,16 @@
-# ProyectAplicacion-SmartTrainer
-SmartTrainer
-Smart Trainer es un proyecto de aplicación móvil orientada a personas que desean comenzar a entrenar y llevar un registro de su actividad física de manera sencilla. Su objetivo es reunir en un solo lugar la planificación de entrenamientos, la consulta de ejercicios y el seguimiento del progreso personal, con integración prevista para dispositivos smartwatch.
+# SmartFit — base de migración Flutter
 
-tegnologias a utilizar dentro del proyecto:
-Aplicación móvil	Android (Java)
-Base de datos	PostgreSQL
-Autenticación	BCrypt 
-Integración wearable	Health connect
-Frontend móvil	Flutter
-Lenguaje del frontend	Dart
-Backend	Java + Spring Boot
+Versión inicial basada en el ZIP de Figma Make. No es una reproducción exacta ni una migración completa. No se ha compilado porque Flutter SDK no está instalado en el entorno de generación.
 
+En una terminal con Flutter SDK instalado, dentro de esta carpeta:
 
-Funcionalidades previstas
-- Registro e inicio de sesión: creación de cuentas y autenticación de usuarios.
-- Catálogo de ejercicios: consulta de ejercicios organizados por grupo muscular, con descripción, dificultad y material visual.
-- Registro de entrenamientos: seguimiento de los ejercicios realizados y de la actividad registrada.
-- Plan semanal: organización y consulta de las sesiones de entrenamiento programadas.
-- Historial: acceso a entrenamientos anteriores.
-- Seguimiento del progreso: consulta de resúmenes y estadísticas de entrenamiento.
-- Músculos trabajados: visualización de grupos musculares ejercitados.
-- Videos demostrativos: recursos visuales para apoyar la ejecución de ejercicios.
-- Integración con smartwatch: sincronización de datos compatibles de actividad física, según las posibilidades del dispositivo y las API utilizadas.
-- Perfil personal: consulta de información del usuario y cierre de sesión.
+```
+flutter create --platforms=android .
+flutter pub get
+flutter analyze
+flutter run
+```
+
+Si flutter create modifica pubspec.yaml, restaura el pubspec.yaml entregado antes de flutter pub get. Abre la carpeta en Android Studio. Usa un dispositivo o emulador Android.
+
+Incluye catálogo original, navegación, perfil local, registro semanal, objetivos y peso, rutinas predefinidas, historial básico y carreras. El cuerpo es un icono provisional, no el SVG original. Pendientes: paridad visual, calendario gráfico, edición individual de rutina, métricas originales completas, animaciones, autenticación real, smartwatch y backend. Los datos nuevos se guardan localmente; no se copian registros de demostración del original. La tipografía Google Fonts puede requerir red en el primer uso. No se ha verificado la ejecución.

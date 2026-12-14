@@ -131,43 +131,51 @@ INSERT INTO public.ejercicio_etiqueta (ejercicio_id, etiqueta_id) VALUES
                                                                       (39,4),(39,12),(40,4),(40,12),(41,4),(42,4),(42,12),(43,4),(44,4),(45,4),(46,4),
                                                                       (47,5),(47,1),(48,5),(49,5),(50,5),(50,1),(51,5),(52,5),(53,5),(54,5),(55,5),
                                                                       (56,6),(56,8),(56,11),(57,6),(57,11),(58,6),(58,11),(59,6),(59,8),(60,6),(60,8),(60,7),
-                                                                      (61,6),(61,8),(62,6),(62,8),(62,11),
-                                                                                    (63,6),(63,8),
-                                                                                    (64,6),(64,8),
-                                                                                    (65,6),
-                                                                                    (66,6),
-                                                                                    (67,7),(67,8),(67,11),
-                                                                                    (68,7),(68,8),
-                                                                                    (69,7),
-                                                                                    (70,7),
-                                                                                    (71,7),(71,8),(71,11),
-                                                                                    (72,8),(72,7),
-                                                                                    (73,8),
-                                                                                    (74,8),
-                                                                                    (75,8),
-                                                                                    (76,8),
-                                                                                    (77,6),
-                                                                                    (78,2),(78,7),(78,8),(78,11),
-                                                                                    (79,9),
-                                                                                    (80,9),
-                                                                                    (81,9),
-                                                                                    (82,9),
-                                                                                    (83,10),(83,11),
-                                                                                    (84,10),(84,11),
-                                                                                    (85,10),(85,11),
-                                                                                    (86,10),(86,11),
-                                                                                    (87,10),(87,11),
-                                                                                    (88,10),(88,11),
-                                                                                    (89,10),(89,11),
-                                                                                    (90,10),(90,11),
-                                                                                    (91,10),(91,11),
-                                                                                    (92,10),(92,11),
-                                                                                    (93,10),(93,11),
-                                                                                    (94,10),(94,11),
-                                                                                    (95,10),(95,11),
-                                                                                    (96,13),(96,14),(96,11),
-                                                                                    (97,7),(97,8),(97,11),(97,13),
-                                                                                    (98,3),(98,5),(98,6),(98,11),(98,14),
-                                                                                    (99,2),(99,3),(99,11),(99,12),
-                                                                                    (100,2),(100,3),(100,5),(100,6),(100,8),(100,11),(100,14)
-                                                                                    ON CONFLICT DO NOTHING;
+                                                                      (61,6),(61,8),(62,6),(62,8),(63,6),(63,8),(63,7),(64,6),(64,8),(65,6),(66,6),
+                                                                      (67,7),(67,8),(67,2),(68,7),(68,8),(69,7),(70,7),(71,7),(72,8),(72,7),(73,8),(74,8),(75,8),(76,8),
+                                                                      (77,6),(77,7),(78,7),(78,8),(78,2),(79,9),(80,9),(81,9),(82,9),
+                                                                      (83,10),(84,10),(85,11),(85,10),(86,11),(86,10),(87,10),(87,11),(88,10),(89,10),(89,11),
+                                                                      (90,10),(91,10),(92,10),(92,11),(93,10),(93,11),(94,10),(95,11),
+                                                                      (96,14),(96,13),(97,8),(97,7),(97,13),(97,11),(98,6),(98,3),(98,13),(99,12),(99,11),(99,14),
+                                                                      (100,14),(100,3),(100,6),(100,2)
+    ON CONFLICT DO NOTHING;
+
+-- 4. RUTINAS BASE DEL SISTEMA (3 RUTINAS)
+INSERT INTO public.plantilla_rutina (id, usuario_id, nombre_rutina, es_sistema) VALUES
+                                                                                    (1, NULL, 'Rutina 1: Pecho, Hombro y Tríceps', true),
+                                                                                    (2, NULL, 'Rutina 2: Espalda y Bíceps', true),
+                                                                                    (3, NULL, 'Rutina 3: Pierna Completa', true)
+    ON CONFLICT (id) DO UPDATE SET nombre_rutina = EXCLUDED.nombre_rutina;
+
+-- 5. EJERCICIOS DE CADA RUTINA (2 POR MÚSCULO, 3 SERIES CADA UNO)
+INSERT INTO public.rutina_ejercicio (id, plantilla_id, ejercicio_id, orden_ejercicio, series) VALUES
+-- Rutina 1: Pecho (2), Hombro (2), Tríceps (2)
+(1, 1, 1, 1, 3),   -- Press de banca plano con barra
+(2, 1, 5, 2, 3),   -- Press inclinado con mancuernas
+(3, 1, 27, 3, 3),  -- Press militar con barra de pie
+(4, 1, 31, 4, 3),  -- Elevaciones laterales con mancuernas
+(5, 1, 51, 5, 3),  -- Extensión de tríceps en polea con cuerda
+(6, 1, 49, 6, 3),  -- Press francés con barra Z
+
+-- Rutina 2: Espalda (2), Bíceps (2)
+(7, 2, 15, 1, 3),  -- Jalón al pecho con agarre ancho
+(8, 2, 21, 2, 3),  -- Remo en polea baja (Gironda)
+(9, 2, 39, 3, 3),  -- Curl con barra Z
+(10, 2, 42, 4, 3), -- Curl martillo con mancuernas
+
+-- Rutina 3: Cuádriceps (2), Isquiosurales (2), Glúteos (2), Pantorrillas (2)
+(11, 3, 56, 1, 3), -- Sentadilla libre con barra (Back Squat)
+(12, 3, 65, 2, 3), -- Extensión de cuádriceps en máquina
+(13, 3, 67, 3, 3), -- Peso muerto rumano (RDL)
+(14, 3, 69, 4, 3), -- Curl de isquios tumbado (Leg Curl)
+(15, 3, 72, 5, 3), -- Hip Thrust con barra
+(16, 3, 75, 6, 3), -- Patada de glúteo en polea
+(17, 3, 79, 7, 3), -- Elevación de talones de pie
+(18, 3, 80, 8, 3)  -- Elevación de talones sentado
+    ON CONFLICT (id) DO NOTHING;
+
+-- 6. SINCRONIZAR SECUENCIAS DE IDs
+SELECT setval(pg_get_serial_sequence('public.etiqueta', 'id'), COALESCE((SELECT MAX(id) FROM public.etiqueta), 1));
+SELECT setval(pg_get_serial_sequence('public.ejercicio', 'id'), COALESCE((SELECT MAX(id) FROM public.ejercicio), 1));
+SELECT setval(pg_get_serial_sequence('public.plantilla_rutina', 'id'), COALESCE((SELECT MAX(id) FROM public.plantilla_rutina), 1));
+SELECT setval(pg_get_serial_sequence('public.rutina_ejercicio', 'id'), COALESCE((SELECT MAX(id) FROM public.rutina_ejercicio), 1));

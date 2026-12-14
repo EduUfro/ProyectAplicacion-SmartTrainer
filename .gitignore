@@ -28,3 +28,6 @@ lib/api_connection_test.dart
 *.log
 *.tmp
 *.zip
+
+# Registro de plugins generado por Flutter
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java

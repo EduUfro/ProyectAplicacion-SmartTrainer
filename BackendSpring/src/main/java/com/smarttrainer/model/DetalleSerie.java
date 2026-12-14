@@ -2,6 +2,9 @@ package com.smarttrainer.model;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Entity
 @Table(name = "detalle_serie", schema = "public")
@@ -20,12 +23,18 @@ public class DetalleSerie {
     private Ejercicio ejercicio;
 
     @Column(name = "numero_serie", nullable = false)
+    @NotNull
+    @Min(value = 1, message = "El número de serie debe ser al menos 1")
     private Integer numeroSerie;
 
     @Column(name = "peso_levantado", precision = 5, scale = 2, nullable = false)
+    @NotNull
+    @PositiveOrZero(message = "El peso no puede ser negativo")
     private BigDecimal pesoLevantado;
 
     @Column(name = "repeticiones", nullable = false)
+    @NotNull
+    @Min(value = 1, message = "Debe registrar al menos 1 repetición")
     private Integer repeticiones;
 
     public Long getId() {

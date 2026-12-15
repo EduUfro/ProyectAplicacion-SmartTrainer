@@ -4,8 +4,10 @@ import '../controllers/smartfit_controller.dart';
 import '../models/run_record.dart';
 import '../theme/app_colors.dart';
 import '../utils/constants.dart';
+import '../utils/weekly_muscle_load.dart';
 import '../widgets/body_visualization.dart';
 import '../widgets/running_dialog.dart';
+import '../widgets/muscle_group_icon.dart';
 
 class HomeScreen extends StatefulWidget {
   final SmartFitController controller;
@@ -21,6 +23,32 @@ class _HomeScreenState extends State<HomeScreen> {
   static const _muted = Color(0xFF999999);
 
   void _select(String? group) => setState(() => _selected = group);
+
+  void _showWeeklyWarning(String group, int series) {
+    final label = groups[group] ?? group;
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFC107)),
+        title: Text('Carga semanal elevada · $label'),
+        content: Text(
+          'Durante esta semana has trabajado $label con un volumen elevado: '
+          '$series series registradas en ejercicios asociados a esta zona. '
+          'El umbral orientativo de SmartTrainer es de '
+          '$weeklyMuscleSeriesThreshold series por semana.\n\n'
+          'Revisa tu planificación y deja tiempo para recuperarte. '
+          'La alerta incluye músculos secundarios y no determina '
+          'si existe sobreentrenamiento.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +66,14 @@ class _HomeScreenState extends State<HomeScreen> {
         g: levels ? values[g]! / 10 : counts[g]! / maxCount
     };
     final now = DateTime.now();
+    final weeklySeries = weeklyMuscleSeries(
+      sessions: controller.recordedSessions,
+      catalog: controller.historyCatalog,
+      now: now,
+    );
+    final warningGroups = controller.historyReady
+        ? weeklyMuscleWarnings(weeklySeries)
+        : const <String>{};
     final monday = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - 1));
     final sunday = DateTime(monday.year, monday.month, monday.day + 7);
@@ -111,7 +147,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               border: Border.all(color: orange.withAlpha(70))),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             _MuscleDot(intensity: intensities[selected]!),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 5),
+                            MuscleGroupIcon(group: selected, size: 18),
+                            const SizedBox(width: 6),
                             Text(
                                 '${groups[selected]} · ${levels ? 'Nivel ${values[selected]}' : '${values[selected]} ejercicios esta semana'}',
                                 style: const TextStyle(
@@ -126,12 +164,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: BodyVisualization(
                     intensities: intensities,
                     selectedGroup: selected,
-                    onSelected: _select)),
+                    onSelected: _select,
+                    warningGroups: warningGroups,
+                    onWarning: (group) =>
+                        _showWeeklyWarning(group, weeklySeries[group]!))),
             const SizedBox(width: 8),
             Expanded(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
               for (final g in muscleGroups)
                 _LegendRow(
+                    group: g,
                     label: groups[g]!,
                     value: values[g]!,
                     intensity: intensities[g]!,
@@ -140,6 +182,26 @@ class _HomeScreenState extends State<HomeScreen> {
             ])),
           ]);
         }),
+        if (warningGroups.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Text(
+              'Toca el signo ! para revisar la carga semanal de esa zona.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Color(0xFFFFC107), fontSize: 12),
+            ),
+          ),
+        if (controller.authSession != null && !controller.historyReady)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              controller.historyBusy
+                  ? 'Cargando series para las alertas semanales…'
+                  : 'Alertas semanales no disponibles. Actualiza el historial en Entreno.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: _muted, fontSize: 11),
+            ),
+          ),
         if (counts.values.every((v) => v == 0))
           Text(
               levels
@@ -210,13 +272,15 @@ class _MuscleDot extends StatelessWidget {
 }
 
 class _LegendRow extends StatelessWidget {
+  final String group;
   final String label;
   final int value;
   final double intensity;
   final bool selected;
   final VoidCallback onTap;
   const _LegendRow(
-      {required this.label,
+      {required this.group,
+      required this.label,
       required this.value,
       required this.intensity,
       required this.selected,
@@ -236,7 +300,9 @@ class _LegendRow extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
                   child: Row(children: [
                     _MuscleDot(intensity: intensity),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 4),
+                    MuscleGroupIcon(group: group, size: 16),
+                    const SizedBox(width: 4),
                     Expanded(
                         child: Text(label,
                             style: TextStyle(

@@ -2,21 +2,12 @@ import 'package:flutter/material.dart';
 import '../controllers/smartfit_controller.dart';
 import '../theme/app_colors.dart';
 import '../utils/constants.dart';
+import '../widgets/muscle_group_icon.dart';
 
 const _muted = Color(0xFF999999);
 const _surface = Color(0xFF111111);
 const _border = Color(0xFF252525);
 const _shortDays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-const _muscleIcons = {
-  'chest': '🫱',
-  'back': '🏋️',
-  'shoulders': '🔼',
-  'arms': '💪',
-  'core': '🔥',
-  'legs': '🦵',
-  'cardio': '❤️',
-  'rest': '💤',
-};
 const _shortGroups = {
   'chest': 'Pecho',
   'back': 'Esp.',
@@ -98,7 +89,7 @@ class _PlanScreenState extends State<PlanScreen> {
   }
 
   Future<void> _save(List<String> plan) async {
-    if (_saving) {
+    if (_saving || controller.planBusy) {
       return;
     }
     setState(() => _saving = true);
@@ -114,12 +105,16 @@ class _PlanScreenState extends State<PlanScreen> {
     });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(saved
-            ? 'Plan semanal guardado.'
-            : 'No se pudo confirmar el guardado local. Inténtalo de nuevo.')));
+            ? (controller.planError ??
+                (controller.authSession == null
+                    ? 'Plan semanal guardado.'
+                    : 'Plan semanal guardado en PostgreSQL.'))
+            : (controller.planError ??
+                'No se pudo confirmar el guardado. Inténtalo de nuevo.'))));
   }
 
   Future<void> _applyPreset(_Preset preset) async {
-    if (_saving || _editing) {
+    if (_saving || _editing || controller.planBusy) {
       return;
     }
     final ok = await showDialog<bool>(
@@ -167,8 +162,7 @@ class _PlanScreenState extends State<PlanScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(children: [
-                      Text(_muscleIcons[focus] ?? '•',
-                          style: const TextStyle(fontSize: 30)),
+                      MuscleGroupIcon(group: focus, size: 30),
                       const SizedBox(width: 12),
                       Expanded(
                           child: Column(
@@ -216,10 +210,8 @@ class _PlanScreenState extends State<PlanScreen> {
                                       decoration: _panel(
                                           color: const Color(0xFF171717)),
                                       child: ListTile(
-                                        leading: Text(
-                                            _muscleIcons[e.muscleGroup] ?? '•',
-                                            style:
-                                                const TextStyle(fontSize: 22)),
+                                        leading: MuscleGroupIcon(
+                                            group: e.muscleGroup, size: 24),
                                         title: Text(e.name,
                                             style: const TextStyle(
                                                 fontSize: 14,
@@ -281,7 +273,8 @@ class _PlanScreenState extends State<PlanScreen> {
                 ])),
             if (!_editing)
               OutlinedButton.icon(
-                  onPressed: _saving ? null : _startEditing,
+                  onPressed:
+                      (_saving || controller.planBusy) ? null : _startEditing,
                   style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white70,
                       side: const BorderSide(color: _border),
@@ -290,6 +283,62 @@ class _PlanScreenState extends State<PlanScreen> {
                   icon: const Icon(Icons.edit_outlined, size: 15),
                   label: const Text('Editar')),
           ]),
+          if (controller.authSession != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              decoration: _panel(),
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        controller.planBusy
+                            ? 'Sincronizando...'
+                            : controller.planStatus == 'remote'
+                                ? 'Plan sincronizado con PostgreSQL'
+                                : controller.planStatus == 'new'
+                                    ? 'Plan local: aún no guardado en el servidor'
+                                    : 'Copia local: sincronización pendiente',
+                        style: TextStyle(
+                            color: controller.planStatus == 'remote'
+                                ? const Color(0xFF22C55E)
+                                : orange)),
+                    if (controller.planError != null)
+                      Text(controller.planError!,
+                          style: const TextStyle(color: _muted, fontSize: 12)),
+                    Wrap(spacing: 8, children: [
+                      TextButton.icon(
+                          onPressed: (_editing ||
+                                  _saving ||
+                                  controller.planBusy)
+                              ? null
+                              : () async {
+                                  final ok = await controller.refreshPlan();
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                      content: Text(ok
+                                          ? (controller.planError ??
+                                              'Consulta del plan completada.')
+                                          : (controller.planError ??
+                                              'No se pudo consultar el plan.'))));
+                                },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Actualizar desde servidor')),
+                      if (controller.planStatus == 'new')
+                        TextButton(
+                            onPressed:
+                                (_editing || _saving || controller.planBusy)
+                                    ? null
+                                    : () => _save(controller.plan),
+                            child: const Text('Guardar plan actual')),
+                    ]),
+                    if (_editing && controller.planStatus == 'pending')
+                      const Text(
+                          'Cancela la edición y actualiza desde el servidor antes de guardar.',
+                          style: TextStyle(color: _muted, fontSize: 12)),
+                  ]),
+            ),
+          ],
           const SizedBox(height: 16),
           Container(
               decoration: _panel(),
@@ -334,13 +383,17 @@ class _PlanScreenState extends State<PlanScreen> {
                       Wrap(spacing: 6, runSpacing: 5, children: [
                         for (final group in groups.entries)
                           ChoiceChip(
-                            label: Text(
-                                '${_muscleIcons[group.key]} ${group.value}',
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: plan[_selectedDay] == group.key
-                                        ? orange
-                                        : Colors.white70)),
+                            label:
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                              MuscleGroupIcon(group: group.key, size: 18),
+                              const SizedBox(width: 5),
+                              Text(group.value,
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: plan[_selectedDay] == group.key
+                                          ? orange
+                                          : Colors.white70)),
+                            ]),
                             selected: plan[_selectedDay] == group.key,
                             selectedColor: orange.withAlpha(30),
                             side: BorderSide(
@@ -482,8 +535,8 @@ class _WeekGrid extends StatelessWidget {
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700)),
                           const SizedBox(height: 5),
-                          Text(_muscleIcons[plan[i]] ?? '•',
-                              style: TextStyle(fontSize: compact ? 15 : 18)),
+                          MuscleGroupIcon(
+                              group: plan[i], size: compact ? 18 : 22),
                           if (!compact) ...[
                             const SizedBox(height: 4),
                             FittedBox(

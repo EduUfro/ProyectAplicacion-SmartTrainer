@@ -3,6 +3,7 @@ import '../models/exercise.dart';
 import '../models/exercise_goal.dart';
 import '../theme/app_colors.dart';
 import '../utils/constants.dart';
+import 'muscle_group_icon.dart';
 
 Color difficultyColor(String difficulty) => switch (difficulty) {
       'beginner' => const Color(0xFF22C55E),
@@ -88,9 +89,18 @@ class _TrainingPickerState extends State<TrainingPicker> {
                             Padding(
                                 padding: const EdgeInsets.only(right: 6),
                                 child: ChoiceChip(
-                                  label: Text(group == 'all'
-                                      ? 'Todos'
-                                      : groups[group]!),
+                                  label: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (group != 'all') ...[
+                                          MuscleGroupIcon(
+                                              group: group, size: 18),
+                                          const SizedBox(width: 5),
+                                        ],
+                                        Text(group == 'all'
+                                            ? 'Todos'
+                                            : groups[group]!),
+                                      ]),
                                   selected: _filter == group,
                                   onSelected: (_) =>
                                       setState(() => _filter = group),
@@ -164,11 +174,17 @@ class _TrainingPickerState extends State<TrainingPicker> {
                                             style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600)),
-                                        subtitle: Text(
-                                            '${groups[e.muscleGroup] ?? e.muscleGroup} · ${goal?.sets ?? e.sets} series · ${goal?.reps ?? e.reps}',
-                                            style: const TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.white60)),
+                                        subtitle: Row(children: [
+                                          MuscleGroupIcon(
+                                              group: e.muscleGroup, size: 16),
+                                          const SizedBox(width: 5),
+                                          Expanded(
+                                              child: Text(
+                                                  '${groups[e.muscleGroup] ?? e.muscleGroup} · ${goal?.sets ?? e.sets} series · ${goal?.reps ?? e.reps}',
+                                                  style: const TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.white60))),
+                                        ]),
                                       )),
                                     ]));
                               },

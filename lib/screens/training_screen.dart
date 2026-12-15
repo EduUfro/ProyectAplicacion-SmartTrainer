@@ -6,18 +6,10 @@ import '../utils/constants.dart';
 import '../utils/training_stats.dart';
 import '../widgets/exercise_detail.dart';
 import '../widgets/training_picker.dart';
+import '../widgets/training_sets_editor.dart';
+import '../models/exercise_series.dart';
+import '../widgets/muscle_group_icon.dart';
 
-// Iconos de grupos musculares del prototipo Figma Make.
-const _muscleIcons = {
-  'chest': '🫱',
-  'back': '🏋️',
-  'shoulders': '🔼',
-  'arms': '💪',
-  'core': '🔥',
-  'legs': '🦵',
-  'cardio': '❤️',
-  'rest': '💤'
-};
 const _dayShort = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 const _muted = Color(0xFF999999);
 
@@ -33,17 +25,19 @@ class _TrainingScreenState extends State<TrainingScreen> {
   SmartFitController get controller => widget.controller;
   bool _busy = false;
 
-  Future<void> _pick({required bool adding}) async {
-    if (_busy) {
-      return;
-    }
+  List<Exercise> _registerable(List<Exercise> exercises) =>
+      controller.authSession == null
+          ? exercises
+          : exercises.where((e) => e.remoteId != null).toList();
+
+  Future<void> _addExercise() async {
+    if (_busy || controller.historyBusy) return;
     final date = controller.trainingDate;
     final day = controller.day;
-    final current = controller.trainingExercises(day);
-    final ids = current.map((e) => e.id).toSet();
-    final options = adding
-        ? controller.exercises.where((e) => !ids.contains(e.id)).toList()
-        : current;
+    final ids = controller.trainingExercises(day).map((e) => e.id).toSet();
+    final options = _registerable(controller.exercises)
+        .where((e) => !ids.contains(e.id))
+        .toList();
     setState(() => _busy = true);
     try {
       final selected = await showModalBottomSheet<Set<String>>(
@@ -54,34 +48,148 @@ class _TrainingScreenState extends State<TrainingScreen> {
         builder: (_) => TrainingPicker(
             exercises: options,
             goals: controller.goals,
-            initial: adding
-                ? <String>{}
-                : (controller.logs[date] ?? const <String>[])
-                    .where(ids.contains)
-                    .toSet(),
+            initial: <String>{},
             subtitle: '${days[day]} · ${groups[controller.plan[day]]}',
-            adding: adding),
+            adding: true),
       );
-      if (!mounted || selected == null || selected.isEmpty) {
-        return;
-      }
-      final saved = adding
-          ? await controller.addTrainingExercises(date, selected)
-          : await controller.finishTraining(date, selected);
-      if (!mounted) {
-        return;
-      }
+      if (!mounted || selected == null || selected.isEmpty) return;
+      final saved = await controller.addTrainingExercises(date, selected);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(saved
-              ? (adding
-                  ? '${selected.length} ejercicios añadidos a la jornada.'
-                  : 'Jornada registrada: ${selected.length} ejercicios realizados.')
-              : 'No se pudo confirmar el guardado. Revisa la fecha e inténtalo otra vez.')));
+              ? '${selected.length} ejercicios añadidos a la jornada.'
+              : 'No se pudo guardar la lista de ejercicios.')));
     } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _registerNext({Exercise? editing}) async {
+    if (_busy ||
+        controller.historyBusy ||
+        controller.trainingDate != dateKey(DateTime.now()) ||
+        (controller.authSession != null && !controller.historyReady)) return;
+    final date = controller.trainingDate;
+    setState(() => _busy = true);
+    try {
+      // Recover the actual sequence from the latest confirmed records.
+      if (controller.authSession != null &&
+          !await controller.refreshHistory()) {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(controller.historyError ??
+                  'No se pudo actualizar el historial.')));
+        return;
+      }
+      if (!mounted ||
+          controller.trainingDate != date ||
+          date != dateKey(DateTime.now())) return;
+      final options =
+          _registerable(controller.trainingExercises(controller.day));
+      final recorded = controller.recordedExerciseKeys(date);
+      final nextId =
+          editing?.id ?? nextExerciseKey(options.map((e) => e.id), recorded);
+      if (nextId == null ||
+          !options.any((e) => e.id == nextId) ||
+          (editing != null && !recorded.contains(nextId))) return;
+      final exercise = options.firstWhere((e) => e.id == nextId);
+      final series = await showModalBottomSheet<List<ExerciseSeries>>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        backgroundColor: const Color(0xFF141414),
+        builder: (_) => TrainingSetsEditor(
+            exercise: exercise,
+            previous: controller.exerciseSeries(date, exercise),
+            editing: editing != null),
+      );
+      if (!mounted || series == null) return;
+      final saved = await controller.saveSingleExercise(date, exercise, series,
+          editing: editing != null);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(saved
+              ? '${exercise.name}: ${editing == null ? 'ejercicio registrado' : 'series actualizadas'}.'
+              : (controller.historyError ??
+                  'No se confirmó el guardado. Actualiza el historial o vuelve a intentarlo.'))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showRecorded(String date) {
+    final exercises = controller.historyCatalog
+        .where((e) => controller.exerciseSeries(date, e).isNotEmpty)
+        .toList();
+    final session = controller.sessionFor(date);
+    final knownIds = exercises.map((e) => e.remoteId).whereType<int>().toSet();
+    showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => SafeArea(
+            child: FractionallySizedBox(
+                heightFactor: .75,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Text('Jornada $date',
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.bold)),
+                    for (final e in exercises) ...[
+                      ListTile(title: Text(e.name)),
+                      for (var i = 0;
+                          i < controller.exerciseSeries(date, e).length;
+                          i++)
+                        ListTile(
+                            dense: true,
+                            title: Text('Serie ${i + 1}'),
+                            subtitle: Text(
+                                '${controller.exerciseSeries(date, e)[i].reps} reps · ${controller.exerciseSeries(date, e)[i].kg} kg')),
+                    ],
+                    if (session != null)
+                      for (final row in session.sets
+                          .where((s) => !knownIds.contains(s.exerciseId)))
+                        ListTile(
+                            title: Text('Ejercicio ${row.exerciseId}'),
+                            subtitle: Text(
+                                'Serie ${row.number} · ${row.reps} reps · ${row.kg} kg')),
+                  ],
+                ))));
+  }
+
+  void _showHistory() {
+    final sessions = controller.recordedSessions;
+    final names = {
+      for (final e in controller.historyCatalog) e.remoteId: e.name
+    };
+    showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => SafeArea(
+            child: FractionallySizedBox(
+                heightFactor: .8,
+                child: ListView(padding: const EdgeInsets.all(16), children: [
+                  const Text('Historial remoto',
+                      style:
+                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                  if (sessions.isEmpty)
+                    const Text('No hay jornadas sincronizadas.'),
+                  for (final session in sessions)
+                    ExpansionTile(
+                        title: Text(session.date),
+                        subtitle: Text(
+                            '${session.exerciseKeys.length} ejercicios · ${session.sets.length} series'),
+                        children: [
+                          for (final s in session.sets)
+                            ListTile(
+                                title: Text(names[s.exerciseId] ??
+                                    'Ejercicio ${s.exerciseId}'),
+                                subtitle: Text(
+                                    'Serie ${s.number} · ${s.reps} reps · ${s.kg} kg')),
+                        ]),
+                ]))));
   }
 
   void _detail(Exercise e) {
@@ -92,6 +200,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         showDragHandle: true,
         builder: (_) => ExerciseDetail(
             exercise: e,
+            session: controller.authSession,
             goal: controller.goals[e.id],
             onSave: (goal) => controller.saveGoal(e.id, goal)));
   }
@@ -103,7 +212,17 @@ class _TrainingScreenState extends State<TrainingScreen> {
     final focus = controller.plan[day];
     final today = date == dateKey(DateTime.now());
     final exercises = controller.trainingExercises(day);
-    final completed = (controller.logs[date] ?? const <String>[]).toSet();
+    final completed = controller.recordedExerciseKeys(date);
+    final registerable = _registerable(exercises);
+    final nextId = nextExerciseKey(registerable.map((e) => e.id), completed);
+    final nextExercise =
+        nextId == null ? null : registerable.firstWhere((e) => e.id == nextId);
+    final completedCount =
+        registerable.where((e) => completed.contains(e.id)).length;
+    final canRegister = today &&
+        !_busy &&
+        !controller.historyBusy &&
+        (controller.authSession == null || controller.historyReady);
     final rest = focus == 'rest' && exercises.isEmpty;
     final total = exercises.fold(const TrainingStats(0, 0),
         (sum, e) => sum + TrainingStats.estimate(e, controller.goals[e.id]));
@@ -118,6 +237,48 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       color: _muted, fontSize: 11, letterSpacing: 1.4)),
               const Text('Esta semana',
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              if (controller.authSession != null) ...[
+                Row(children: [
+                  Expanded(
+                      child: Text(
+                          controller.historyBusy
+                              ? 'Sincronizando historial…'
+                              : controller.historyReady
+                                  ? 'Historial remoto disponible'
+                                  : 'Historial local · actualización pendiente',
+                          style: const TextStyle(fontSize: 11))),
+                  IconButton(
+                      tooltip: 'Actualizar historial',
+                      onPressed: _busy || controller.historyBusy
+                          ? null
+                          : () => controller.refreshHistory(),
+                      icon: const Icon(Icons.refresh))
+                ]),
+                if (controller.historyError != null)
+                  Text(controller.historyError!,
+                      style:
+                          const TextStyle(color: Colors.orange, fontSize: 11)),
+                Row(children: [
+                  Expanded(
+                      child: TextButton(
+                          onPressed:
+                              controller.historyReady ? _showHistory : null,
+                          child: const Text('Historial de jornadas'))),
+                  if (controller.sessionFor(date) != null)
+                    Expanded(
+                        child: TextButton(
+                            onPressed: () => _showRecorded(date),
+                            child: const Text('Series del día')))
+                ]),
+                if ((controller.logs[date] ?? const <String>[])
+                    .any((id) => !completed.contains(id)))
+                  const Text('Hay registros anteriores sin detalle de series.',
+                      style: TextStyle(fontSize: 11, color: _muted)),
+              ],
+              if (controller.authSession == null && completed.isNotEmpty)
+                TextButton(
+                    onPressed: () => _showRecorded(date),
+                    child: const Text('Series del día')),
               const SizedBox(height: 12),
               Row(children: [
                 for (var i = 0; i < 7; i++)
@@ -148,8 +309,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                         decoration: BoxDecoration(
                             color: orange.withAlpha(20),
                             borderRadius: BorderRadius.circular(12)),
-                        child: Text(_muscleIcons[focus] ?? '•',
-                            style: const TextStyle(fontSize: 26))),
+                        child: MuscleGroupIcon(group: focus, size: 28)),
                     const SizedBox(width: 10),
                     Expanded(
                         child: Column(
@@ -165,7 +325,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               style: const TextStyle(
                                   fontSize: 18, fontWeight: FontWeight.w700)),
                           if (completed.isNotEmpty)
-                            Text('${completed.length} registrados',
+                            Text(
+                                '$completedCount/${registerable.length} registrados',
                                 style: const TextStyle(
                                     color: orange, fontSize: 11)),
                         ])),
@@ -188,7 +349,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               const Padding(
                   padding: EdgeInsets.symmetric(vertical: 45),
                   child: Column(children: [
-                    Text('💤', style: TextStyle(fontSize: 42)),
+                    MuscleGroupIcon(group: 'rest', size: 48),
                     SizedBox(height: 12),
                     Text('Día de descanso',
                         style: TextStyle(
@@ -227,6 +388,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     stats: TrainingStats.estimate(
                         exercises[i], controller.goals[exercises[i].id]),
                     done: completed.contains(exercises[i].id),
+                    next: exercises[i].id == nextId && today,
+                    onEdit: canRegister &&
+                            completed.contains(exercises[i].id) &&
+                            registerable.any((e) => e.id == exercises[i].id)
+                        ? () => _registerNext(editing: exercises[i])
+                        : null,
                     onTap: _busy ? null : () => _detail(exercises[i])),
               if (exercises.isNotEmpty)
                 Container(
@@ -259,6 +426,26 @@ class _TrainingScreenState extends State<TrainingScreen> {
         Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
             child: Column(children: [
+              if (today && registerable.isNotEmpty) ...[
+                Text(
+                    nextExercise == null
+                        ? 'Rutina registrada: $completedCount/${registerable.length} ejercicios.'
+                        : 'Siguiente: ${nextExercise.name} · $completedCount/${registerable.length}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color:
+                            nextExercise == null ? Colors.greenAccent : orange,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+              ],
+              if (today && registerable.length != exercises.length)
+                const Padding(
+                    padding: EdgeInsets.only(bottom: 6),
+                    child: Text(
+                        'Los ejercicios locales antiguos sin ID del servidor no se pueden registrar en esta cuenta.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11, color: _muted))),
               if (!today)
                 const Padding(
                     padding: EdgeInsets.only(bottom: 7),
@@ -267,7 +454,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
               Row(children: [
                 Expanded(
                     child: OutlinedButton.icon(
-                        onPressed: _busy ? null : () => _pick(adding: true),
+                        onPressed: _busy || controller.historyBusy
+                            ? null
+                            : _addExercise,
                         style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white70,
                             backgroundColor: const Color(0xFF141414),
@@ -285,9 +474,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
                   Expanded(
                       flex: 1,
                       child: FilledButton.icon(
-                          onPressed: _busy || exercises.isEmpty
-                              ? null
-                              : () => _pick(adding: false),
+                          onPressed: canRegister && nextExercise != null
+                              ? () => _registerNext()
+                              : null,
                           style: FilledButton.styleFrom(
                               backgroundColor: orange,
                               foregroundColor: Colors.black,
@@ -296,10 +485,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(13))),
                           icon: const Icon(Icons.check, size: 17),
-                          label: Text(
-                              completed.isEmpty
-                                  ? 'Terminar jornada'
-                                  : 'Editar registro',
+                          label: const Text('Registrar ejercicio',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                   fontSize: 12, fontWeight: FontWeight.w800)))),
@@ -355,8 +541,7 @@ class _DayTile extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: selected || today || done ? orange : _muted)),
                 const SizedBox(height: 5),
-                Text(_muscleIcons[muscle] ?? '•',
-                    style: const TextStyle(fontSize: 18)),
+                MuscleGroupIcon(group: muscle, size: 22),
                 const SizedBox(height: 3),
                 SizedBox(
                     height: 14,
@@ -395,8 +580,8 @@ class _ExerciseRow extends StatelessWidget {
   final String goalSets, goalReps;
   final String? weight;
   final TrainingStats stats;
-  final bool done;
-  final VoidCallback? onTap;
+  final bool done, next;
+  final VoidCallback? onTap, onEdit;
   const _ExerciseRow(
       {required this.exercise,
       required this.index,
@@ -405,6 +590,8 @@ class _ExerciseRow extends StatelessWidget {
       required this.weight,
       required this.stats,
       required this.done,
+      required this.next,
+      required this.onEdit,
       required this.onTap});
   @override
   Widget build(BuildContext context) => Container(
@@ -416,7 +603,9 @@ class _ExerciseRow extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(13),
           child: Container(
-            decoration: _panel(),
+            decoration: next
+                ? _panel().copyWith(border: Border.all(color: orange))
+                : _panel(),
             padding: const EdgeInsets.fromLTRB(0, 10, 8, 10),
             child: Row(children: [
               Container(
@@ -443,10 +632,24 @@ class _ExerciseRow extends StatelessWidget {
                     Text(exercise.name,
                         style: const TextStyle(
                             fontSize: 14, fontWeight: FontWeight.w600)),
+                    if (next)
+                      const Text('SIGUIENTE',
+                          style: TextStyle(
+                              color: orange,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700)),
                     Text('$goalSets series · $goalReps',
                         style: const TextStyle(color: _muted, fontSize: 11)),
-                    Text(groups[exercise.muscleGroup] ?? exercise.muscleGroup,
-                        style: const TextStyle(color: _muted, fontSize: 10)),
+                    Row(children: [
+                      MuscleGroupIcon(group: exercise.muscleGroup, size: 14),
+                      const SizedBox(width: 4),
+                      Flexible(
+                          child: Text(
+                              groups[exercise.muscleGroup] ??
+                                  exercise.muscleGroup,
+                              style: const TextStyle(
+                                  color: _muted, fontSize: 10))),
+                    ]),
                     if (weight != null)
                       Text(weight!,
                           style: const TextStyle(
@@ -458,7 +661,14 @@ class _ExerciseRow extends StatelessWidget {
               _Stat(value: '${stats.minutes}', label: 'MIN'),
               const SizedBox(width: 9),
               _Stat(value: '${stats.calories}', label: 'KCAL', accent: true),
-              const Icon(Icons.chevron_right, size: 16, color: _muted),
+              if (onEdit != null)
+                IconButton(
+                    tooltip: 'Editar series',
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined, size: 19),
+                    visualDensity: VisualDensity.compact)
+              else
+                const Icon(Icons.chevron_right, size: 16, color: _muted),
             ]),
           ),
         ),

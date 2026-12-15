@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import '../models/exercise.dart';
+import '../models/auth_session.dart';
+import 'exercise_video.dart';
 import '../models/exercise_goal.dart';
 import '../theme/app_colors.dart';
 import '../utils/training_stats.dart';
 import 'exercise_indicators.dart';
+import 'muscle_group_icon.dart';
 
 class ExerciseDetail extends StatefulWidget {
   final Exercise exercise;
+  final AuthSession? session;
   final ExerciseGoal? goal;
   final ValueChanged<ExerciseGoal> onSave;
   const ExerciseDetail(
       {super.key,
       required this.exercise,
+      this.session,
       required this.goal,
       required this.onSave});
 
@@ -89,10 +94,16 @@ class _ExerciseDetailState extends State<ExerciseDetail> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               DifficultyBadge(difficulty: exercise.difficulty),
-                              Text(
-                                  '${exerciseMuscleIcons[exercise.muscleGroup] ?? ''} ${muscleLabel(exercise)}',
-                                  style: const TextStyle(
-                                      color: Color(0xFFBBBBBB), fontSize: 13)),
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                                MuscleGroupIcon(
+                                    group: exercise.muscleGroup, size: 20),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                    child: Text(muscleLabel(exercise),
+                                        style: const TextStyle(
+                                            color: Color(0xFFBBBBBB),
+                                            fontSize: 13))),
+                              ]),
                             ]),
                         const SizedBox(height: 8),
                         Text(exercise.name,
@@ -122,25 +133,37 @@ class _ExerciseDetailState extends State<ExerciseDetail> {
                 const Text('Tiempo y calorías estimados, no mediciones reales.',
                     style: TextStyle(fontSize: 11, color: Color(0xFF999999))),
                 const SizedBox(height: 16),
-                const _VideoPlaceholder(),
-                if (exercise.mediaFile != null && exercise.mediaFile!.isNotEmpty)
-                  Padding(padding: const EdgeInsets.only(top: 6), child: Text('Archivo previsto: ${exercise.mediaFile}', style: const TextStyle(fontSize: 11, color: Colors.white54))),
+                ExerciseVideo(exercise: exercise, session: widget.session),
                 if (exercise.remoteId != null)
-                  const Padding(padding: EdgeInsets.only(top: 6), child: Text('Series y repeticiones iniciales editables; no proceden del servidor.', style: TextStyle(fontSize: 11, color: Colors.white54))),
+                  const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                          'Series y repeticiones iniciales editables; no proceden del servidor.',
+                          style:
+                              TextStyle(fontSize: 11, color: Colors.white54))),
                 const SizedBox(height: 16),
                 Row(children: [
                   Icon(
-                      !exercise.equipmentKnown ? Icons.help_outline : equipment
-                          ? Icons.fitness_center
-                          : Icons.accessibility_new,
-                      color: !exercise.equipmentKnown ? Colors.white54 : equipment ? orange : const Color(0xFF22C55E),
+                      !exercise.equipmentKnown
+                          ? Icons.help_outline
+                          : equipment
+                              ? Icons.fitness_center
+                              : Icons.accessibility_new,
+                      color: !exercise.equipmentKnown
+                          ? Colors.white54
+                          : equipment
+                              ? orange
+                              : const Color(0xFF22C55E),
                       size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                       child: Text(equipmentLabel(exercise),
                           style: TextStyle(
-                              color:
-                                  !exercise.equipmentKnown ? Colors.white54 : equipment ? orange : const Color(0xFF22C55E),
+                              color: !exercise.equipmentKnown
+                                  ? Colors.white54
+                                  : equipment
+                                      ? orange
+                                      : const Color(0xFF22C55E),
                               fontWeight: FontWeight.w600))),
                 ]),
                 const SizedBox(height: 16),
@@ -295,39 +318,5 @@ class _Stat extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       fontSize: 17))),
         ]),
-      );
-}
-
-// Espacio reservado: no simula reproducción ni requiere un plugin de vídeo.
-class _VideoPlaceholder extends StatelessWidget {
-  const _VideoPlaceholder();
-
-  @override
-  Widget build(BuildContext context) => AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Container(
-          decoration: BoxDecoration(
-              color: const Color(0xFF0D0D0D),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF292929))),
-          child: Center(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                    color: orange.withAlpha(28),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: orange.withAlpha(80))),
-                child: const Icon(Icons.play_arrow_rounded,
-                    color: orange, size: 32)),
-            const SizedBox(height: 10),
-            const Text('Vídeo ilustrativo',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            const Text('Próximamente',
-                style: TextStyle(color: Color(0xFF999999), fontSize: 12)),
-          ])),
-        ),
       );
 }

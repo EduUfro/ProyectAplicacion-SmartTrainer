@@ -8,7 +8,11 @@ class OnboardingScreen extends StatefulWidget {
   final Future<void> Function(UserProfile, String?) onSave;
   final VoidCallback onBack;
   final bool guestOnly;
-  const OnboardingScreen({super.key, required this.onSave, required this.onBack, this.guestOnly = false});
+  const OnboardingScreen(
+      {super.key,
+      required this.onSave,
+      required this.onBack,
+      this.guestOnly = false});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -36,7 +40,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _email, _password, _age, _weight, _height]) {
+    for (final controller in [
+      _name,
+      _email,
+      _password,
+      _age,
+      _weight,
+      _height
+    ]) {
       controller.dispose();
     }
     _scroll.dispose();
@@ -91,10 +102,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (mounted) _password.clear();
     } on RegistrationException catch (error) {
       if (!mounted) return;
-      setState(() { _submitted = false; _registrationError = error.message; });
+      setState(() {
+        _submitted = false;
+        _registrationError = error.message;
+      });
     } catch (_) {
       if (!mounted) return;
-      setState(() { _submitted = false; _registrationError = 'No se pudo guardar el perfil. Inténtalo nuevamente.'; });
+      setState(() {
+        _submitted = false;
+        _registrationError =
+            'No se pudo guardar el perfil. Inténtalo nuevamente.';
+      });
     }
   }
 
@@ -206,22 +224,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               autofillHints: const [AutofillHints.name],
               capitalization: TextCapitalization.words),
           if (!widget.guestOnly) ...[
-          const SizedBox(height: 18),
-          _field(
-              label: 'Correo electrónico',
-              hint: 'correo@ejemplo.com',
-              controller: _email,
-              validator: (v) => validateProfileEmail(v, skip: _skipEmail),
-              keyboard: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email]),
-          const SizedBox(height: 18),
-          _field(
-              label: 'Contraseña',
-              hint: 'Mínimo 8 caracteres',
-              controller: _password,
-              obscure: true,
-              action: TextInputAction.done,
-              validator: (v) => _skipEmail ? null : validateRegistrationPassword(v)),
+            const SizedBox(height: 18),
+            _field(
+                label: 'Correo electrónico',
+                hint: 'correo@ejemplo.com',
+                controller: _email,
+                validator: (v) => validateProfileEmail(v, skip: _skipEmail),
+                keyboard: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email]),
+            const SizedBox(height: 18),
+            _field(
+                label: 'Contraseña',
+                hint: 'Mínimo 8 caracteres',
+                controller: _password,
+                obscure: true,
+                action: TextInputAction.done,
+                validator: (v) =>
+                    _skipEmail ? null : validateRegistrationPassword(v)),
           ],
         ]),
       ));
@@ -314,11 +333,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buttons() =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_registrationError != null) ...[
-          Text(_registrationError!, style: const TextStyle(color: Color(0xFFEF4444))),
+          Text(_registrationError!,
+              style: const TextStyle(color: Color(0xFFEF4444))),
           const SizedBox(height: 12),
         ],
         FilledButton(
-          onPressed: _submitted ? null : (_step == 1 ? () => _next(skip: widget.guestOnly) : _finish),
+          onPressed: _submitted
+              ? null
+              : (_step == 1 ? () => _next(skip: widget.guestOnly) : _finish),
           style: FilledButton.styleFrom(
               backgroundColor: orange,
               foregroundColor: Colors.black,
@@ -328,7 +350,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               textStyle:
                   const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(_submitted ? 'Guardando...' : (_step == 1 ? 'Continuar' : 'Empezar')),
+            Text(_submitted
+                ? 'Guardando...'
+                : (_step == 1 ? 'Continuar' : 'Empezar')),
             const SizedBox(width: 8),
             const Icon(Icons.arrow_forward, size: 18),
           ]),
@@ -344,15 +368,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14))),
-          child: Text(
-              _step == 1 ? 'Volver al inicio de sesión' : '← Atrás',
+          child: Text(_step == 1 ? 'Volver al inicio de sesión' : '← Atrás',
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
         if (_step == 1) ...[
           const SizedBox(height: 12),
           Text(
-              widget.guestOnly ? 'Tu perfil de invitado permanece en este dispositivo.' : 'Se creará una cuenta en el servidor.',
+              widget.guestOnly
+                  ? 'Tu perfil de invitado permanece en este dispositivo.'
+                  : 'Se creará una cuenta en el servidor.',
               textAlign: TextAlign.center,
               style: TextStyle(color: _muted, fontSize: 12)),
         ],

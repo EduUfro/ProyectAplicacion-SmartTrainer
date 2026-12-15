@@ -8,6 +8,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final exercises = await ExerciseRepository().load();
-  runApp(MaterialApp(debugShowCheckedModeBanner: false,
-    theme: AppTheme.darkTheme, home: SessionGate(prefs: prefs, exercises: exercises)));
+  runApp(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.darkTheme,
+      home: SessionGate(prefs: prefs, exercises: exercises)));
 }

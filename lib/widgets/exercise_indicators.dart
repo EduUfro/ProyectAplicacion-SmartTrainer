@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/exercise.dart';
 import '../theme/app_colors.dart';
 import '../utils/constants.dart';
+import 'muscle_group_icon.dart';
 
 const exerciseDifficultyColors = <String, Color>{
   'beginner': Color(0xFF22C55E),
@@ -9,28 +10,19 @@ const exerciseDifficultyColors = <String, Color>{
   'advanced': Color(0xFFEF4444),
 };
 
-const exerciseMuscleIcons = <String, String>{
-  'chest': '🫱',
-  'back': '🏋️',
-  'shoulders': '🔼',
-  'arms': '💪',
-  'core': '🔥',
-  'legs': '🦵',
-  'cardio': '❤️',
-};
-
 Color difficultyColor(String difficulty) =>
     exerciseDifficultyColors[difficulty] ?? Colors.grey;
 
-String muscleLabel(Exercise exercise) =>
-    exercise.labels.isNotEmpty ? exercise.labels.join(' · ') :
-    (groups[exercise.muscleGroup] ?? exercise.muscleGroup);
+String muscleLabel(Exercise exercise) => exercise.labels.isNotEmpty
+    ? exercise.labels.join(' · ')
+    : (groups[exercise.muscleGroup] ?? exercise.muscleGroup);
 
 // En el catálogo original, equipment también habilita la edición del peso.
 // Dominadas y fondos usan peso corporal, pero requieren una barra o paralelas.
 // No se modifica el dato original ni se habilita peso adicional para ellos.
 String equipmentLabel(Exercise exercise) {
-  if (!exercise.equipmentKnown) return 'Equipamiento no informado por el servidor';
+  if (!exercise.equipmentKnown)
+    return 'Equipamiento no informado por el servidor';
   if (exercise.id == 'pull-up') {
     return 'Barra de dominadas';
   }
@@ -81,9 +73,6 @@ class ExerciseMuscleIcon extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: const Color(0xFF262626)),
         ),
-        child: ExcludeSemantics(
-          child: Text(exerciseMuscleIcons[exercise.muscleGroup] ?? '•',
-              style: const TextStyle(fontSize: 20)),
-        ),
+        child: MuscleGroupIcon(group: exercise.muscleGroup, size: 26),
       );
 }

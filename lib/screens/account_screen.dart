@@ -7,6 +7,7 @@ import '../utils/training_stats.dart';
 import '../utils/workout_history.dart';
 import '../widgets/exercise_indicators.dart';
 import '../widgets/workout_calendar.dart';
+import '../widgets/profile_sync_panel.dart';
 
 const _muted = Color(0xFFAAAAAA);
 BoxDecoration _panel({Color border = const Color(0xFF252525)}) => BoxDecoration(
@@ -20,7 +21,11 @@ class AccountScreen extends StatefulWidget {
   final SmartFitController controller;
   final Future<void> Function() onSignOut;
   final bool remote;
-  const AccountScreen({super.key, required this.controller, required this.onSignOut, required this.remote});
+  const AccountScreen(
+      {super.key,
+      required this.controller,
+      required this.onSignOut,
+      required this.remote});
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
@@ -65,10 +70,16 @@ class _AccountScreenState extends State<AccountScreen> {
             ));
     if (ok == true && mounted) {
       setState(() => _signingOut = true);
-      try { await widget.onSignOut(); }
-      catch (_) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo cerrar la sesión de forma segura. Inténtalo otra vez.')));
-      } finally { if (mounted) setState(() => _signingOut = false); }
+      try {
+        await widget.onSignOut();
+      } catch (_) {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'No se pudo cerrar la sesión de forma segura. Inténtalo otra vez.')));
+      } finally {
+        if (mounted) setState(() => _signingOut = false);
+      }
     }
   }
 
@@ -99,6 +110,10 @@ class _AccountScreenState extends State<AccountScreen> {
               style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
           const SizedBox(height: 16),
           _ProfileCard(profile: profile, remote: widget.remote),
+          if (widget.remote && controller.authSession != null) ...[
+            const SizedBox(height: 12),
+            ProfileSyncPanel(controller: controller),
+          ],
           const SizedBox(height: 12),
           Row(children: [
             Expanded(
@@ -195,7 +210,8 @@ class _ProfileCard extends StatelessWidget {
         Row(children: [
           Expanded(
               child: _ProfileMetric(
-                  label: 'Peso', value: '${_number(profile.weight)} kg')),
+                  label: remote ? 'Peso actual' : 'Peso',
+                  value: '${_number(profile.weight)} kg')),
           const SizedBox(width: 6),
           Expanded(
               child: _ProfileMetric(
@@ -203,7 +219,10 @@ class _ProfileCard extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
               child: _ProfileMetric(
-                  label: 'Edad', value: profile.age > 0 ? '${_number(profile.age)} años' : 'Sin datos')),
+                  label: 'Edad',
+                  value: profile.age > 0
+                      ? '${_number(profile.age)} años'
+                      : 'Sin datos')),
         ]),
       ]));
 }

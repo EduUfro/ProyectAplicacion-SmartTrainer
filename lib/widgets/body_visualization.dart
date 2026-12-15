@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../utils/constants.dart';
 
 /// Same 200 x 462 vector geometry as BodySVG in the Figma Make prototype.
 Color muscleColor(double value) {
@@ -14,11 +15,25 @@ class BodyVisualization extends StatelessWidget {
   final Map<String, double> intensities;
   final String? selectedGroup;
   final ValueChanged<String?> onSelected;
+  final Set<String> warningGroups;
+  final ValueChanged<String>? onWarning;
+
+  // Badge centers in the same 200 x 462 coordinate system as the body.
+  static const _warningPositions = <String, Offset>{
+    'shoulders': Offset(18, 64),
+    'chest': Offset(182, 110),
+    'back': Offset(18, 153),
+    'arms': Offset(182, 205),
+    'core': Offset(18, 230),
+    'legs': Offset(182, 322),
+  };
   const BodyVisualization(
       {super.key,
       required this.intensities,
       required this.selectedGroup,
-      required this.onSelected});
+      required this.onSelected,
+      this.warningGroups = const <String>{},
+      this.onWarning});
 
   @override
   Widget build(BuildContext context) => AspectRatio(
@@ -31,27 +46,73 @@ class BodyVisualization extends StatelessWidget {
           return Semantics(
             label:
                 'Modelo corporal. Selecciona un músculo en el dibujo o en la lista.',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (details) {
-                if (scale <= 0) return;
-                final p = (details.localPosition - origin) / scale;
-                String? group;
-                // Reverse order respects overlaps in the drawing.
-                for (final part in _parts.reversed) {
-                  if (part.path.contains(p)) {
-                    group = part.group;
-                    break;
-                  }
-                }
-                onSelected(group == selectedGroup ? null : group);
-              },
-              child: CustomPaint(
-                  painter: _BodyPainter(intensities, selectedGroup)),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (details) {
+                    if (scale <= 0) return;
+                    final p = (details.localPosition - origin) / scale;
+                    String? group;
+                    // Reverse order respects overlaps in the drawing.
+                    for (final part in _parts.reversed) {
+                      if (part.path.contains(p)) {
+                        group = part.group;
+                        break;
+                      }
+                    }
+                    onSelected(group == selectedGroup ? null : group);
+                  },
+                  child: CustomPaint(
+                      painter: _BodyPainter(intensities, selectedGroup)),
+                ),
+                if (onWarning != null)
+                  for (final entry in _warningPositions.entries)
+                    if (warningGroups.contains(entry.key))
+                      _warningButton(
+                          entry.key, entry.value, size, scale, origin),
+              ],
             ),
           );
         }),
       );
+
+  Widget _warningButton(
+      String group, Offset anchor, Size size, double scale, Offset origin) {
+    // Keep the tap target within the model even on narrow phones.
+    final target = math.min(44.0, scale * 68);
+    final center = origin + anchor * scale;
+    final left = (center.dx - target / 2)
+        .clamp(0.0, math.max(0.0, size.width - target))
+        .toDouble();
+    final top = (center.dy - target / 2)
+        .clamp(0.0, math.max(0.0, size.height - target))
+        .toDouble();
+    final badgeSize = math.min(24.0, target * .65);
+    return Positioned(
+      left: left,
+      top: top,
+      width: target,
+      height: target,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        tooltip: 'Carga semanal elevada: ${groups[group] ?? group}',
+        onPressed: () => onWarning?.call(group),
+        icon: Container(
+          width: badgeSize,
+          height: badgeSize,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFC107),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFF191919), width: 1.5),
+          ),
+          child: Icon(Icons.priority_high_rounded,
+              size: badgeSize * .72, color: Colors.black),
+        ),
+      ),
+    );
+  }
 }
 
 class _Part {

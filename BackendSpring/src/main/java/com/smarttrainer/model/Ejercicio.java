@@ -3,6 +3,7 @@ package com.smarttrainer.model;
 import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "ejercicio", schema = "public")
@@ -13,6 +14,7 @@ public class Ejercicio {
     private Long id;
 
     @Column(name = "nombre", length = 100, nullable = false)
+    @NotBlank(message = "El nombre del ejercicio es obligatorio")
     private String nombre;
 
     @Column(name = "descripcion", columnDefinition = "TEXT")
@@ -22,6 +24,7 @@ public class Ejercicio {
     private String nombreArchivoGif;
 
     @Column(name = "dificultad", length = 20)
+    @NotBlank(message = "La dificultad es obligatoria")
     private String dificultad;
 
     @ManyToMany

@@ -1,6 +1,5 @@
 # Default ignored files
 /shelf/
 /.idea/workspace.xml
-/.gradle
-/build
+
 /.env

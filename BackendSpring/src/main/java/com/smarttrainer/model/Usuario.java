@@ -30,9 +30,31 @@ public class Usuario {
     @Column(name = "fecha_registro", nullable = false)
     private LocalDate fecha_registro;
 
-    public Long getId() {
-        return id;
+    @Column(name = "peso_actual_kg")
+    private Float pesoActualKg;
+
+    @Column(name = "edad")
+    private Integer edad;
+
+    @Column(name = "sexo", length = 16)
+    private String sexo;
+
+    public float getPesoActualKg() { return pesoActualKg == null ? peso_inicial_kg : pesoActualKg; }
+    public void setPesoActualKg(float peso) { this.pesoActualKg = peso; }
+    public Integer getEdad() { return edad; }
+    public void setEdad(Integer edad) { this.edad = edad; }
+    public String getSexo() { return sexo; }
+    public void setSexo(String sexo) { this.sexo = sexo; }
+
+    public void setId(Long id) {
+        this.id = id;
     }
+
+    public Long getId() { return id; }
+
+    public float getPeso_inicial_kg() { return peso_inicial_kg; }
+
+    public int getAltura_cm() { return altura_cm; }
 
     public String getEmail() {
         return email;

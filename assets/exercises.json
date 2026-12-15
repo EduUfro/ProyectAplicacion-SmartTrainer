@@ -1,0 +1,322 @@
+[
+  {
+    "id": "push-up",
+    "name": "Push-up",
+    "muscleGroup": "chest",
+    "difficulty": "beginner",
+    "description": "Movimiento clásico con peso corporal que trabaja pectorales, deltoides y tríceps. Mantén el core firme durante todo el movimiento y baja hasta que el pecho casi toque el suelo.",
+    "sets": "3",
+    "reps": "15",
+    "equipment": false
+  },
+  {
+    "id": "bench-press",
+    "name": "Press de Banca",
+    "muscleGroup": "chest",
+    "difficulty": "intermediate",
+    "description": "Movimiento compuesto con barra. Baja la barra hasta el pecho con control y empuja de forma explosiva. Mantén los pies planos en el suelo.",
+    "sets": "4",
+    "reps": "8",
+    "equipment": true
+  },
+  {
+    "id": "incline-press",
+    "name": "Press Inclinado",
+    "muscleGroup": "chest",
+    "difficulty": "intermediate",
+    "description": "Trabaja la parte superior del pecho. Inclina el banco entre 30-45°, busca el estiramiento máximo abajo y aprieta arriba.",
+    "sets": "3",
+    "reps": "10",
+    "equipment": true
+  },
+  {
+    "id": "cable-flyes",
+    "name": "Aperturas en Polea",
+    "muscleGroup": "chest",
+    "difficulty": "intermediate",
+    "description": "Ejercicio de aislamiento para definición pectoral. Mantén una ligera flexión en los codos y enfócate en la contracción al cerrar los brazos.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "dips",
+    "name": "Fondos en Paralelas",
+    "muscleGroup": "chest",
+    "difficulty": "intermediate",
+    "description": "Ejercicio compuesto con peso corporal. Inclínate ligeramente hacia adelante para enfatizar pecho sobre tríceps. Baja hasta 90° en los codos.",
+    "sets": "3",
+    "reps": "10",
+    "equipment": false
+  },
+  {
+    "id": "pull-up",
+    "name": "Dominadas",
+    "muscleGroup": "back",
+    "difficulty": "intermediate",
+    "description": "Ejercicio estrella para la espalda. Cuélgate con agarre prono y tira la barbilla por encima de la barra con forma controlada. Extensión completa al bajar.",
+    "sets": "4",
+    "reps": "6",
+    "equipment": false
+  },
+  {
+    "id": "bent-row",
+    "name": "Remo con Barra",
+    "muscleGroup": "back",
+    "difficulty": "intermediate",
+    "description": "Trabaja espalda media, romboides y deltoides posteriores. Mantén la columna neutra, bisagra en caderas y rema hasta el pecho bajo.",
+    "sets": "4",
+    "reps": "8",
+    "equipment": true
+  },
+  {
+    "id": "lat-pulldown",
+    "name": "Jalón al Pecho",
+    "muscleGroup": "back",
+    "difficulty": "beginner",
+    "description": "Movimiento en máquina que imita las dominadas. Tira la barra hacia el pecho superior inclinándote ligeramente hacia atrás. Excelente para principiantes.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "seated-row",
+    "name": "Remo en Polea Baja",
+    "muscleGroup": "back",
+    "difficulty": "beginner",
+    "description": "Trabaja espalda media y romboides. Lleva los codos hacia atrás y aprieta los omóplatos al final del recorrido. Mantén el torso estable.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "deadlift",
+    "name": "Peso Muerto",
+    "muscleGroup": "back",
+    "difficulty": "advanced",
+    "description": "El rey de los movimientos compuestos. Bisagra en caderas, mantén la columna neutra y empuja con los talones para levantarte. Activa el core constantemente.",
+    "sets": "4",
+    "reps": "5",
+    "equipment": true
+  },
+  {
+    "id": "ohp",
+    "name": "Press Militar",
+    "muscleGroup": "shoulders",
+    "difficulty": "intermediate",
+    "description": "Press de hombros con barra o mancuernas. Empuja directamente hacia arriba sin arquear la espalda baja. La barra debe pasar delante de la cara.",
+    "sets": "4",
+    "reps": "8",
+    "equipment": true
+  },
+  {
+    "id": "lat-raises",
+    "name": "Elevaciones Laterales",
+    "muscleGroup": "shoulders",
+    "difficulty": "beginner",
+    "description": "Aislamiento para deltoides lateral. Eleva los brazos hasta la altura del hombro con una ligera inclinación hacia adelante. Control total en la bajada.",
+    "sets": "3",
+    "reps": "15",
+    "equipment": true
+  },
+  {
+    "id": "front-raises",
+    "name": "Elevaciones Frontales",
+    "muscleGroup": "shoulders",
+    "difficulty": "beginner",
+    "description": "Trabaja el deltoides anterior. Eleva los pesos hasta la altura de los ojos, alterno o simultáneo. Evita el impulso con el cuerpo.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "face-pulls",
+    "name": "Face Pulls",
+    "muscleGroup": "shoulders",
+    "difficulty": "beginner",
+    "description": "Trabaja deltoides posteriores y rotadores externos. Tira la cuerda hacia la cara con los codos en alto. Fundamental para salud de hombros.",
+    "sets": "3",
+    "reps": "15",
+    "equipment": true
+  },
+  {
+    "id": "bicep-curl",
+    "name": "Curl de Bíceps",
+    "muscleGroup": "arms",
+    "difficulty": "beginner",
+    "description": "Ejercicio clásico de aislamiento para bíceps. Extiende completamente abajo y supina la muñeca en la fase de subida. Evita el balanceo del cuerpo.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "tricep-push",
+    "name": "Extensión de Tríceps",
+    "muscleGroup": "arms",
+    "difficulty": "beginner",
+    "description": "Aislamiento de tríceps en polea alta. Mantén los codos pegados al cuerpo durante todo el movimiento y extiende completamente en la parte baja.",
+    "sets": "3",
+    "reps": "15",
+    "equipment": true
+  },
+  {
+    "id": "hammer-curl",
+    "name": "Curl Martillo",
+    "muscleGroup": "arms",
+    "difficulty": "beginner",
+    "description": "Trabaja bíceps y braquial con agarre neutro (pulgar hacia arriba). Excelente complemento al curl clásico para mayor grosor de brazos.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "skull-crusher",
+    "name": "Rompecráneos",
+    "muscleGroup": "arms",
+    "difficulty": "intermediate",
+    "description": "Extensión de tríceps tumbado con barra EZ o mancuernas. Baja el peso hacia la frente manteniendo los codos quietos y extiende completamente.",
+    "sets": "3",
+    "reps": "10",
+    "equipment": true
+  },
+  {
+    "id": "plank",
+    "name": "Plancha",
+    "muscleGroup": "core",
+    "difficulty": "beginner",
+    "description": "Ejercicio isométrico de core total. Mantén una línea recta perfecta de cabeza a talones, contrae el abdomen y respira de forma estable. No eleves las caderas.",
+    "sets": "3",
+    "reps": "60s",
+    "equipment": false
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch Abdominal",
+    "muscleGroup": "core",
+    "difficulty": "beginner",
+    "description": "Ejercicio clásico abdominal. Curva los hombros hacia las rodillas usando los abdominales, no el cuello. Exhala en la contracción.",
+    "sets": "3",
+    "reps": "20",
+    "equipment": false
+  },
+  {
+    "id": "russian-twist",
+    "name": "Giro Ruso",
+    "muscleGroup": "core",
+    "difficulty": "beginner",
+    "description": "Ejercicio rotacional para oblicuos. Mantén los pies elevados y gira el torso de lado a lado. Añade peso para mayor intensidad.",
+    "sets": "3",
+    "reps": "20",
+    "equipment": false
+  },
+  {
+    "id": "leg-raise",
+    "name": "Elevación de Piernas",
+    "muscleGroup": "core",
+    "difficulty": "intermediate",
+    "description": "Trabaja abdominales inferiores y flexores de cadera. Desde una barra colgado o tumbado en banco, sube las piernas hasta 90° o más. Control en la bajada.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": false
+  },
+  {
+    "id": "ab-wheel",
+    "name": "Rueda Abdominal",
+    "muscleGroup": "core",
+    "difficulty": "advanced",
+    "description": "Ejercicio anti-extensión de alta demanda para el core completo. Rueda hacia adelante lentamente manteniendo la columna neutra. Empieza con recorrido corto.",
+    "sets": "3",
+    "reps": "8",
+    "equipment": true
+  },
+  {
+    "id": "squat",
+    "name": "Sentadilla",
+    "muscleGroup": "legs",
+    "difficulty": "intermediate",
+    "description": "Movimiento fundamental de tren inferior. Rompe la paralela, mantén el pecho alto, rodillas en línea con pies. Empuja con talones al subir.",
+    "sets": "4",
+    "reps": "8",
+    "equipment": true
+  },
+  {
+    "id": "lunge",
+    "name": "Zancadas",
+    "muscleGroup": "legs",
+    "difficulty": "beginner",
+    "description": "Ejercicio unilateral para cuádriceps y glúteos. Avanza un paso y baja la rodilla trasera cerca del suelo. Alterna piernas o completa series por lado.",
+    "sets": "3",
+    "reps": "12",
+    "equipment": false
+  },
+  {
+    "id": "rdl",
+    "name": "Peso Muerto Rumano",
+    "muscleGroup": "legs",
+    "difficulty": "intermediate",
+    "description": "Movimiento de bisagra enfocado en isquiotibiales y glúteos. Mantén ligera flexión en rodillas y baja hasta sentir el estiramiento. Espalda siempre neutra.",
+    "sets": "3",
+    "reps": "10",
+    "equipment": true
+  },
+  {
+    "id": "leg-press",
+    "name": "Prensa de Piernas",
+    "muscleGroup": "legs",
+    "difficulty": "beginner",
+    "description": "Movimiento compuesto en máquina para cuádriceps, glúteos e isquiotibiales. Nunca bloquees completamente las rodillas en la parte superior del movimiento.",
+    "sets": "4",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "hip-thrust",
+    "name": "Hip Thrust",
+    "muscleGroup": "legs",
+    "difficulty": "intermediate",
+    "description": "Máximo aislamiento de glúteos. Apoya la espalda alta en un banco, eleva las caderas hasta la posición horizontal y aprieta los glúteos en el tope.",
+    "sets": "4",
+    "reps": "12",
+    "equipment": true
+  },
+  {
+    "id": "running",
+    "name": "Carrera",
+    "muscleGroup": "cardio",
+    "difficulty": "beginner",
+    "description": "Cardio fundamental para resistencia cardiovascular. Apunta a ritmo constante 30-45 min o entrenamiento en intervalos (HIIT) para mayor quema calórica.",
+    "sets": "1",
+    "reps": "30min",
+    "equipment": false
+  },
+  {
+    "id": "jump-rope",
+    "name": "Saltar la Cuerda",
+    "muscleGroup": "cardio",
+    "difficulty": "beginner",
+    "description": "Cardio de alta intensidad que mejora coordinación, ritmo y resistencia. Empieza con intervalos de 30-60 segundos con descansos de 30s entre series.",
+    "sets": "5",
+    "reps": "60s",
+    "equipment": true
+  },
+  {
+    "id": "cycling",
+    "name": "Ciclismo",
+    "muscleGroup": "cardio",
+    "difficulty": "beginner",
+    "description": "Cardio de bajo impacto articular ideal para resistencia. Varía la intensidad entre ritmo constante e intervalos de velocidad máxima para mejores resultados.",
+    "sets": "1",
+    "reps": "45min",
+    "equipment": true
+  },
+  {
+    "id": "burpees",
+    "name": "Burpees",
+    "muscleGroup": "cardio",
+    "difficulty": "intermediate",
+    "description": "Movimiento de cuerpo completo que combina sentadilla, flexión y salto explosivo. Exigente y efectivo. Perfecto para HIIT. Mantén forma correcta a cualquier ritmo.",
+    "sets": "4",
+    "reps": "15",
+    "equipment": false
+  }
+]

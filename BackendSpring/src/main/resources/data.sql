@@ -156,3 +156,4 @@ SELECT setval(pg_get_serial_sequence('public.ejercicio', 'id')::regclass,
 SELECT setval(pg_get_serial_sequence('public.etiqueta', 'id')::regclass,
     GREATEST((SELECT MAX(id) FROM public.etiqueta),
              COALESCE(pg_sequence_last_value(pg_get_serial_sequence('public.etiqueta', 'id')::regclass), 1)), true);
+

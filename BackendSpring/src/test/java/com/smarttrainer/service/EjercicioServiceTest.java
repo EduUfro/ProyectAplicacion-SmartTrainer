@@ -1,3 +1,4 @@
+//11 tests, obtención, búsqueda y filtrado de ejercicios, casos borde y nulos
 package com.smarttrainer.service;
 
 import com.smarttrainer.dto.EjercicioDTO;

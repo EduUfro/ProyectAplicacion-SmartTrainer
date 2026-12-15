@@ -36,7 +36,7 @@ public class AuthService {
             return null;
         }
         Usuario user = usuario.get();
-        return new LoginResponseDTO("ok", jwtService.generateToken(user.getId()), "Bearer",
+        return new LoginResponseDTO(jwtService.generateToken(user.getId()), "Bearer",
                 JwtService.EXPIRATION_SECONDS, UsuarioPerfilDTO.from(user));
     }
 

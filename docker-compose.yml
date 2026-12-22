@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: /BackendSpring
+      dockerfile: DockerFile
+    container_name: strainer-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - database
+
+  database:
+    image: postgres:18
+    container_name: strainer-database
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
